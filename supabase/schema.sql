@@ -86,13 +86,13 @@ for insert to authenticated with check (
   and exists (select 1 from public.chats c where c.id = chat_id and auth.uid() = any(c.members))
 );
 
--- Realtime delivery of new messages.
-do $$
+-- Realtime delivery of chat-list and message changes.
+do $
 begin
-  if not exists (
-    select 1 from pg_publication_tables
-    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('messages','chats')
-  ) then
-    alter publication supabase_realtime add table public.messages;\n    alter publication supabase_realtime add table public.chats;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages') then
+    alter publication supabase_realtime add table public.messages;
   end if;
-end $$;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'chats') then
+    alter publication supabase_realtime add table public.chats;
+  end if;
+end $;
