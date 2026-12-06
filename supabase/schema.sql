@@ -91,8 +91,8 @@ do $$
 begin
   if not exists (
     select 1 from pg_publication_tables
-    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages'
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('messages','chats')
   ) then
-    alter publication supabase_realtime add table public.messages;
+    alter publication supabase_realtime add table public.messages;\n    alter publication supabase_realtime add table public.chats;
   end if;
 end $$;
