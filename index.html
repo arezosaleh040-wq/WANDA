@@ -166,8 +166,9 @@ player.position.set(0,0,B-9);
 let menuMode=true;
 document.body.classList.add('inGarage');
 const intro=document.getElementById('introScreen'),garage=document.getElementById('garageScreen'),loadFill=document.getElementById('loadFill'),loadLabel=document.getElementById('loadLabel');
-let loadPct=0;
-const loader=setInterval(()=>{loadPct=Math.min(100,loadPct+Math.floor(Math.random()*9)+4);loadFill.style.width=loadPct+'%';loadLabel.textContent='INITIALIZING ENGINE · '+loadPct+'%';if(loadPct>=100){clearInterval(loader);setTimeout(()=>{intro.classList.add('hide');setTimeout(()=>{intro.style.display='none';garage.classList.add('show');},850);},350);}},170);
+let loadPct=0, loadingFinished=false;
+const loader=setInterval(()=>{if(loadingFinished){clearInterval(loader);return;}loadPct=Math.min(90,loadPct+Math.floor(Math.random()*5)+2);loadFill.style.width=loadPct+'%';loadLabel.textContent='INITIALIZING ENGINE · '+loadPct+'%';},180);
+function finishInitialLoading(){if(loadingFinished)return;loadingFinished=true;clearInterval(loader);loadFill.style.width='100%';loadLabel.textContent='READY · 100%';setTimeout(()=>{intro.classList.add('hide');setTimeout(()=>{intro.style.display='none';garage.classList.add('show');},850);},450);}
 document.getElementById('garageRace').addEventListener('click',()=>{menuMode=false;player.position.set(0,0,B-9);angle=0;velocity=0;document.body.classList.remove('inGarage');document.body.classList.add('inRace');raceStarted=true;elapsed=0;setMessage('۳','آماده شو');let n=3;const timer=setInterval(()=>{n--;if(n>0)setMessage(String(n),'');else{clearInterval(timer);setMessage('حرکت!','');setTimeout(()=>setMessage('',''),900);}},800);});
 const bots=[];const botColors=[0xf04455,0xf6a623,0x8c65f5,0xe9edf2];
 for(let i=0;i<4;i++){const car=makeCar(botColors[i]);scene.add(car);bots.push({car,t:i*.17+.05,speed: .48+Math.random()*.08,offset:(i%2?1:-1)*2.5});}
@@ -191,7 +192,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const playerProg=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);let ahead=0;for(const b of bots){let d=((b.t-playerProg)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(d<Math.PI)ahead++;}document.getElementById('rank').textContent=(ahead+1)+' / ۵';
  if(angle>=Math.PI*6){finished=true;velocity=0;setMessage('پایان مسابقه','برای شروع دوباره صفحه را تازه‌سازی کن');}
 }
-if(menuMode){const t=clock.elapsedTime;const focus=new THREE.Vector3(0,1.1,B-9);const camPos=new THREE.Vector3(17+Math.sin(t*.12)*2,6.8,B-18+Math.cos(t*.12)*2);camera.position.lerp(camPos,.025);camera.lookAt(focus);player.rotation.y=Math.sin(t*.12)*.035;}else{const back=new THREE.Vector3(0,7.5,15);back.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const camPos=player.position.clone().add(back);camera.position.lerp(camPos,.09);const look=player.position.clone();look.y+=1.2;camera.lookAt(look);}renderer.render(scene,camera);}
+if(menuMode){const t=clock.elapsedTime;const focus=new THREE.Vector3(0,1.1,B-9);const camPos=new THREE.Vector3(17+Math.sin(t*.12)*2,6.8,B-18+Math.cos(t*.12)*2);camera.position.lerp(camPos,.025);camera.lookAt(focus);player.rotation.y=Math.sin(t*.12)*.035;}else{const back=new THREE.Vector3(0,7.5,15);back.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const camPos=player.position.clone().add(back);camera.position.lerp(camPos,.09);const look=player.position.clone();look.y+=1.2;camera.lookAt(look);}renderer.render(scene,camera);if(!loadingFinished)finishInitialLoading();}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));});
 </script>
