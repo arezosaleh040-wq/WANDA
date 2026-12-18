@@ -73,29 +73,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ac9df);
 scene.fog = new THREE.Fog(0x9ac9df, 125, 330);
-const camera = new THREE.PerspectiveCamera( sixty(), innerWidth/innerHeight, .1, 650 );
-function sixty(){return  sixtyValue}
-const sixtyValue= sixtyPlaceholder();
-function sixtyPlaceholder(){return  sixtyNumber()}
-function sixtyNumber(){return  sixtyFinal}
-const sixtyFinal= sixtyDeg();
-function sixtyDeg(){return  sixtyReal()}
-function sixtyReal(){return  sixtyOut}
-const sixtyOut= sixtyNum();
-function sixtyNum(){return   sixtyActual()}
-function sixtyActual(){return  sixtyCamera()}
-function sixtyCamera(){return   sixtyFov}
-const sixtyFov= sixtyVal();
-function sixtyVal(){return   sixtyOne()}
-function sixtyOne(){return   sixtyTwo()}
-function sixtyTwo(){return   sixtyThree()}
-function sixtyThree(){return   sixtyFour()}
-function sixtyFour(){return   sixtyFive()}
-function sixtyFive(){return   sixtySix()}
-function sixtySix(){return   sixtySeven()}
-function sixtySeven(){return   sixtyEight()}
-function sixtyEight(){return   sixtyNine()}
-function sixtyNine(){return  60}
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, .1, 650 );
 camera.position.set(0,8,18);
 const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
@@ -129,7 +107,7 @@ for(let i=0;i<20;i++){const x=(Math.random()-.5)*260,z=(Math.random()-.5)*190;if
 function makeCar(color){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.62,4.35),mat(color,.28,.55));body.position.y=.85;body.castShadow=true;group.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.22,1.2),mat(color,.25,.5));hood.position.set(0,1.16,-1.35);group.add(hood);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,.8,1.9),mat(0x142a3b,.18,.4));cabin.position.set(0,1.52,.25);cabin.castShadow=true;group.add(cabin);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,1.55),mat(color,.25,.5));roof.position.set(0,1.96,.28);group.add(roof);const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.18,.24,.25),dark);bumper.position.set(0,.58,-2.12);group.add(bumper);for(const x of [-.78,.78]){const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshBasicMaterial({color:0xb9f4ff}));head.position.set(x,1.02,-2.19);group.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshBasicMaterial({color:0xff334f}));tail.position.set(x,.95,2.19);group.add(tail);}const wheels=[];for(const x of [-1.12,1.12])for(const z of [-1.38,1.38]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),mat(0x101318,.8));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;group.add(w);wheels.push(w);}const glow=new THREE.PointLight(0x00bfff,0,8);glow.position.set(0,.7,-2.7);group.add(glow);group.userData={wheels,glow};return group;}
 const player=makeCar(0x08bde5);scene.add(player);
 const bots=[];const botColors=[0xf04455,0xf6a623,0x8c65f5,0xe9edf2];
-for(let i=0;i<4;i++){const car=makeCar(botColors[i]);scene.add(car);bots.push({car,t:i*.17+.05,speed: .17+Math.random()*.025,offset:(i%2?1:-1)*2.5});}
+for(let i=0;i<4;i++){const car=makeCar(botColors[i]);scene.add(car);bots.push({car,t:i*.17+.05,speed: .48+Math.random()*.08,offset:(i%2?1:-1)*2.5});}
 let angle=0,velocity=0,nitro=100,elapsed=0,paused=false,raceStarted=false,finished=false,lap=1;
 const keys={left:false,right:false,gas:false,brake:false,nitro:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -144,7 +122,7 @@ document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true;if(e.code==='Space')keys.nitro=true;});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key==='s')keys.brake=false;if(e.code==='Space')keys.nitro=false;});
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(raceStarted&&!paused&&!finished){elapsed+=dt;if(keys.gas)velocity+=dt*23;else velocity-=dt*5.2;if(keys.brake)velocity-=dt*30;let boosting=keys.nitro&&nitro>0&&velocity>8;if(boosting){velocity+=dt*28;nitro-=dt*24;}else nitro=Math.min(100,nitro+dt*6.5);velocity=clamp(velocity,0,76);const steer=(keys.left?-1:0)+(keys.right?1:0);angle+=velocity/Math.max(A,B)*dt*.014*(steer===0?1:1+Math.min(1,velocity/55)*.4);playerPose();player.userData.glow.intensity=boosting?3.5:0;player.userData.wheels.forEach(w=>w.rotation.x-=velocity*dt*.16);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(raceStarted&&!paused&&!finished){elapsed+=dt;if(keys.gas)velocity+=dt*23;else velocity-=dt*5.2;if(keys.brake)velocity-=dt*30;let boosting=keys.nitro&&nitro>0&&velocity>8;if(boosting){velocity+=dt*28;nitro-=dt*24;}else nitro=Math.min(100,nitro+dt*6.5);velocity=clamp(velocity,0,76);const steer=(keys.left?-1:0)+(keys.right?1:0);angle+=velocity/Math.max(A,B)*dt*.7*(steer===0?1:1+Math.min(1,velocity/55)*.4);playerPose();player.userData.glow.intensity=boosting?3.5:0;player.userData.wheels.forEach(w=>w.rotation.x-=velocity*dt*.16);
  for(const b of bots){b.t+=b.speed*dt*(1+Math.min(.4,velocity/180));if(b.t>Math.PI*2)b.t-=Math.PI*2;poseCar(b.car,b.t,b.offset);}
  const progress=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);lap=Math.min(3,Math.floor(angle/(Math.PI*2))+1);document.getElementById('lap').textContent=lap+' / ۳';document.getElementById('speed').textContent=Math.round(velocity*3.1);document.getElementById('nitroBar').style.width=nitro+'%';document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19)+'.'+Math.floor(elapsed*10)%10;
  const playerProg=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);let ahead=0;for(const b of bots){let d=((b.t-playerProg)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(d<Math.PI)ahead++;}document.getElementById('rank').textContent=(ahead+1)+' / ۵';
