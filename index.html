@@ -79,6 +79,27 @@ body.inRace #hud{display:block}
 @keyframes garageFade{from{opacity:0}to{opacity:1}}
 @media(max-width:650px){.garageTop{height:55px;padding:17px 15px}.garageProfile{font-size:8px}.garageLeft{left:5%;top:17%;width:43%}.garageTitle{font-size:38px;margin-bottom:15px}.carName{font-size:15px}.carClass{font-size:8px;margin-bottom:14px}.statLine{font-size:9px;padding:7px 0}.raceButton{padding:13px 12px;font-size:13px}.garageRight{right:4%;top:26%;width:38%;gap:7px}.menuTile{padding:10px 9px}.menuTile b{font-size:12px}.menuTile span{font-size:7px}.garageFooter{padding:12px 10px;font-size:7px;letter-spacing:1px}.garageHint{font-size:8px}}
 
+
+#garagePanels{position:fixed;inset:0;z-index:15;display:none;background:#030914eF;backdrop-filter:blur(12px);padding:76px 5vw 30px;overflow:auto;pointer-events:auto}
+#garagePanels.open{display:block;animation:garageFade .25s both}
+.panelHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panelHead h2{margin:0;font-size:clamp(23px,5vw,38px);color:#eafaff}
+.panelHead button,.choiceBtn{border:1px solid #6be4ff77;background:#102338;color:#eafaff;border-radius:10px;padding:10px 15px;font-weight:800}
+.choiceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.choiceCard{border:1px solid #80dfff44;background:linear-gradient(145deg,#14283c,#08121f);border-radius:14px;padding:14px;text-align:right;cursor:pointer;min-height:132px}
+.choiceCard.active{border-color:#6ceaff;box-shadow:0 0 24px #00bde544,inset 0 0 0 1px #6ceaff}
+.carSwatch{height:42px;border-radius:9px;margin-bottom:10px;background:linear-gradient(135deg,var(--car),#07111d 75%);box-shadow:inset 0 0 18px #fff3}
+.choiceCard b{display:block;font-size:14px}.choiceCard small{display:block;color:#89abc1;margin-top:6px;font-size:10px}
+.panelActions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.panelActions button{padding:14px 20px;border:0;border-radius:10px;background:linear-gradient(90deg,#61e6ff,#b9f6ff);color:#06111b;font-weight:1000}
+.raceModes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.modeCard{border:1px solid #83dfff44;background:#0d1d2c;border-radius:14px;padding:17px;text-align:right;color:#fff;cursor:pointer}
+.modeCard.active{border-color:#6ceaff;box-shadow:0 0 22px #00bde533}
+.modeCard b{display:block;font-size:17px;margin-bottom:7px}.modeCard small{color:#8eabc0;line-height:1.8}
+#opponentsList{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.opponent{padding:10px;border:1px solid #ffffff22;border-radius:9px;background:#ffffff08;font-size:12px;color:#c5d8e6}
+#raceToast{position:fixed;z-index:18;left:50%;top:12%;transform:translateX(-50%);padding:12px 18px;background:#071827ee;border:1px solid #6ceaff;border-radius:10px;display:none;white-space:nowrap}
+@media(max-width:600px){#garagePanels{padding:68px 15px 25px}.choiceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -97,12 +118,30 @@ body.inRace #hud{display:block}
   <div class="garageHint">یک مسیر انتخاب کن و وارد رقابت شو</div>
  </div>
  <div class="garageRight">
-  <div class="menuTile selected"><small>01 / RACE</small><b>مسابقه سریع</b><span>QUICK RACE</span></div>
-  <div class="menuTile"><small>02 / CARS</small><b>خودروها</b><span>CAR COLLECTION</span></div>
-  <div class="menuTile"><small>03 / GARAGE</small><b>گاراژ</b><span>UPGRADE & CUSTOMIZE</span></div>
-  <div class="menuTile"><small>04 / SETTINGS</small><b>تنظیمات</b><span>GAME OPTIONS</span></div>
+  <div class="menuTile selected" data-panel="races"><small>01 / RACE</small><b>مسابقات</b><span>RACE EVENTS</span></div>
+  <div class="menuTile" data-panel="cars"><small>02 / CARS</small><b>انتخاب ماشین</b><span>CAR COLLECTION</span></div>
+  <div class="menuTile" data-panel="cars"><small>03 / GARAGE</small><b>گاراژ و رنگ</b><span>CUSTOMIZE</span></div>
+  <div class="menuTile" data-panel="races"><small>04 / DRIVERS</small><b>رقبای مسابقه</b><span>AI OPPONENTS</span></div>
  </div>
- <div class="garageFooter"><span>SEASON 01</span><span>OFFLINE MODE</span><span>TORQVANTA MOTORSPORT</span></div>
+ 
+<div id="garagePanels">
+ <div class="panelHead"><h2 id="panelTitle">انتخاب خودرو</h2><button id="panelClose">✕ بستن</button></div>
+ <div id="carsPanel">
+  <div class="choiceGrid" id="carChoices"></div>
+  <div class="panelActions"><button id="confirmCar">انتخاب این خودرو</button><span id="carDetails" style="color:#a9c5d8;font-size:12px">خودروی خود را انتخاب کن.</span></div>
+ </div>
+ <div id="racesPanel" style="display:none">
+  <div class="raceModes" id="raceModes">
+   <div class="modeCard active" data-laps="3" data-mode="quick"><b>مسابقه سریع</b><small>۳ دور · پیست کوهستانی · رقابت با ۴ راننده</small></div>
+   <div class="modeCard" data-laps="1" data-mode="sprint"><b>مسابقه سرعت</b><small>۱ دور · مسابقه کوتاه و سریع</small></div>
+   <div class="modeCard" data-laps="5" data-mode="endurance"><b>استقامت</b><small>۵ دور · آزمون تمرکز و کنترل</small></div>
+  </div>
+  <h3 style="color:#8eeaff;margin:24px 0 10px">رقبای هوش مصنوعی</h3>
+  <div id="opponentsList"></div>
+  <div class="panelActions"><label style="color:#aac4d7;font-size:13px">سطح ربات‌ها:</label><select id="botDifficulty" style="background:#102338;color:white;border:1px solid #6be4ff77;border-radius:8px;padding:10px"><option value="easy">آسان</option><option value="normal" selected>معمولی</option><option value="hard">حرفه‌ای</option></select><button id="confirmRace">شروع مسابقه</button></div>
+ </div>
+</div><div id="raceToast"></div>
+<div class="garageFooter"><span>SEASON 01</span><span>OFFLINE MODE</span><span>TORQVANTA MOTORSPORT</span></div>
 </div><div id="hud">
  <div class="top">
   <div class="panel"><div class="brand">TORQVANTA / RACE 01</div><div class="stat">جایگاه <b id="rank">۱ / ۵</b> · دور <b id="lap">۱ / ۳</b></div></div>
@@ -169,7 +208,21 @@ const intro=document.getElementById('introScreen'),garage=document.getElementByI
 let loadPct=0, loadingFinished=false;
 const loader=setInterval(()=>{if(loadingFinished){clearInterval(loader);return;}loadPct=Math.min(90,loadPct+Math.floor(Math.random()*5)+2);loadFill.style.width=loadPct+'%';loadLabel.textContent='INITIALIZING ENGINE · '+loadPct+'%';},180);
 function finishInitialLoading(){if(loadingFinished)return;loadingFinished=true;clearInterval(loader);loadFill.style.width='100%';loadLabel.textContent='READY · 100%';setTimeout(()=>{intro.classList.add('hide');setTimeout(()=>{intro.style.display='none';garage.classList.add('show');},850);},450);}
-document.getElementById('garageRace').addEventListener('click',()=>{menuMode=false;player.position.set(0,0,B-9);angle=0;velocity=0;document.body.classList.remove('inGarage');document.body.classList.add('inRace');raceStarted=true;elapsed=0;setMessage('۳','آماده شو');let n=3;const timer=setInterval(()=>{n--;if(n>0)setMessage(String(n),'');else{clearInterval(timer);setMessage('حرکت!','');setTimeout(()=>setMessage('',''),900);}},800);});
+let selectedCarIndex=0, selectedLaps=3, selectedDifficulty='normal';
+const carCatalog=[{name:'VORTEX GT-R',cls:'HYPER SPORT · S',color:0x08bde5,speed:342,accel:'9.2',handling:'8.7'},{name:'EMBER X',cls:'TRACK SPORT · A',color:0xf04455,speed:318,accel:'8.8',handling:'9.1'},{name:'SOLARIS R',cls:'ELECTRIC GT · A',color:0xf6a623,speed:305,accel:'9.6',handling:'8.8'},{name:'NOVA RS',cls:'RACING · S',color:0x8c65f5,speed:355,accel:'9.4',handling:'8.4'},{name:'FROST V12',cls:'GRAND TOURER · A',color:0xe9edf2,speed:330,accel:'8.9',handling:'8.9'}];
+const panel=document.getElementById('garagePanels');
+function showPanel(which){panel.classList.add('open');document.getElementById('carsPanel').style.display=which==='cars'?'block':'none';document.getElementById('racesPanel').style.display=which==='races'?'block':'none';document.getElementById('panelTitle').textContent=which==='cars'?'انتخاب خودرو':'انتخاب مسابقه';document.querySelectorAll('.menuTile').forEach(t=>t.classList.toggle('selected',t.dataset.panel===which));}
+function renderCars(){const host=document.getElementById('carChoices');host.innerHTML='';carCatalog.forEach((car,i)=>{const el=document.createElement('button');el.className='choiceCard'+(i===selectedCarIndex?' active':'');el.style.setProperty('--car','#'+car.color.toString(16).padStart(6,'0'));el.innerHTML='<div class="carSwatch"></div><b>'+car.name+'</b><small>'+car.cls+'</small><small>'+car.speed+' KM/H</small>';el.addEventListener('click',()=>{selectedCarIndex=i;renderCars();updateCarInfo();});host.appendChild(el);});}
+function updateCarInfo(){const car=carCatalog[selectedCarIndex];document.getElementById('carDetails').textContent='سرعت '+car.speed+' · شتاب '+car.accel+' · هندلینگ '+car.handling;document.querySelector('.carName').textContent=car.name;document.querySelector('.carClass').textContent=car.cls;const stats=document.querySelectorAll('.garageLeft .statLine b');stats[0].textContent=car.speed+' KM/H';stats[1].textContent=car.accel;stats[2].textContent=car.handling;player.traverse(o=>{if(o.isMesh&&o.material&&o.material.metalness>.45)o.material.color.setHex(car.color);});}
+function renderOpponents(){const names=['RAVEN','BLAZE','MISTRAL','PHANTOM'];document.getElementById('opponentsList').innerHTML=names.map((n,i)=>'<div class="opponent">● '+n+' <span style="color:#78dfff">AI DRIVER 0'+(i+1)+'</span></div>').join('');}
+document.querySelectorAll('.menuTile[data-panel]').forEach(t=>t.addEventListener('click',()=>showPanel(t.dataset.panel)));
+document.getElementById('panelClose').addEventListener('click',()=>panel.classList.remove('open'));
+document.getElementById('garageRace').addEventListener('click',()=>showPanel('races'));
+document.getElementById('confirmCar').addEventListener('click',()=>{updateCarInfo();panel.classList.remove('open');});
+document.querySelectorAll('.modeCard').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.modeCard').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedLaps=Number(el.dataset.laps);}));
+document.getElementById('botDifficulty').addEventListener('change',e=>selectedDifficulty=e.target.value);
+document.getElementById('confirmRace').addEventListener('click',()=>{panel.classList.remove('open');menuMode=false;player.position.set(0,0,B-9);angle=0;velocity=0;lap=1;elapsed=0;finished=false;raceStarted=true;bots.forEach((b,i)=>{b.t=(i+1)*.17+.05;b.speed=(selectedDifficulty==='easy'?.34:selectedDifficulty==='hard'?.63:.48)+i*.018;});document.body.classList.remove('inGarage');document.body.classList.add('inRace');setMessage('۳','آماده شو');let n=3;const timer=setInterval(()=>{n--;if(n>0)setMessage(String(n),'');else{clearInterval(timer);setMessage('حرکت!','');setTimeout(()=>setMessage('',''),900);}},800);});
+renderCars();renderOpponents();updateCarInfo();
 const bots=[];const botColors=[0xf04455,0xf6a623,0x8c65f5,0xe9edf2];
 for(let i=0;i<4;i++){const car=makeCar(botColors[i]);scene.add(car);bots.push({car,t:i*.17+.05,speed: .48+Math.random()*.08,offset:(i%2?1:-1)*2.5});}
 let angle=0,velocity=0,nitro=100,elapsed=0,paused=false,raceStarted=false,finished=false,lap=1;
@@ -188,9 +241,9 @@ addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(raceStarted&&!paused&&!finished){elapsed+=dt;if(keys.gas)velocity+=dt*23;else velocity-=dt*5.2;if(keys.brake)velocity-=dt*30;let boosting=keys.nitro&&nitro>0&&velocity>8;if(boosting){velocity+=dt*28;nitro-=dt*24;}else nitro=Math.min(100,nitro+dt*6.5);velocity=clamp(velocity,0,76);const steer=(keys.left?-1:0)+(keys.right?1:0);angle+=velocity/Math.max(A,B)*dt*.7*(steer===0?1:1+Math.min(1,velocity/55)*.4);playerPose();player.userData.glow.intensity=boosting?3.5:0;player.userData.wheels.forEach(w=>w.rotation.x-=velocity*dt*.16);
  for(const b of bots){b.t+=b.speed*dt*(1+Math.min(.4,velocity/180));if(b.t>Math.PI*2)b.t-=Math.PI*2;poseCar(b.car,b.t,b.offset);}
- const progress=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);lap=Math.min(3,Math.floor(angle/(Math.PI*2))+1);document.getElementById('lap').textContent=lap+' / ۳';document.getElementById('speed').textContent=Math.round(velocity*3.1);document.getElementById('nitroBar').style.width=nitro+'%';document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19)+'.'+Math.floor(elapsed*10)%10;
+ const progress=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);lap=Math.min(3,Math.floor(angle/(Math.PI*2))+1);document.getElementById('lap').textContent=lap+' / '+selectedLaps;document.getElementById('speed').textContent=Math.round(velocity*3.1);document.getElementById('nitroBar').style.width=nitro+'%';document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19)+'.'+Math.floor(elapsed*10)%10;
  const playerProg=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);let ahead=0;for(const b of bots){let d=((b.t-playerProg)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(d<Math.PI)ahead++;}document.getElementById('rank').textContent=(ahead+1)+' / ۵';
- if(angle>=Math.PI*6){finished=true;velocity=0;setMessage('پایان مسابقه','برای شروع دوباره صفحه را تازه‌سازی کن');}
+ if(angle>=Math.PI*2*selectedLaps){finished=true;velocity=0;setMessage('پایان مسابقه','برای شروع دوباره صفحه را تازه‌سازی کن');}
 }
 if(menuMode){const t=clock.elapsedTime;const focus=new THREE.Vector3(0,1.1,B-9);const camPos=new THREE.Vector3(17+Math.sin(t*.12)*2,6.8,B-18+Math.cos(t*.12)*2);camera.position.lerp(camPos,.025);camera.lookAt(focus);player.rotation.y=Math.sin(t*.12)*.035;}else{const back=new THREE.Vector3(0,7.5,15);back.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const camPos=player.position.clone().add(back);camera.position.lerp(camPos,.09);const look=player.position.clone();look.y+=1.2;camera.lookAt(look);}renderer.render(scene,camera);if(!loadingFinished)finishInitialLoading();}
 animate();
