@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#fff;touch-action:none}
 canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
 .top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .panel{background:linear-gradient(145deg,#121d31dd,#07101ddd);border:1px solid #6be4ff55;border-radius:14px;padding:10px 14px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(8px)}
 .brand{font-size:clamp(12px,2.4vw,17px);font-weight:900;letter-spacing:2px;color:#7deaff}
@@ -35,19 +35,75 @@ canvas{display:block;width:100%;height:100%}
 .note{font-size:11px;color:#6f879f;margin-top:16px;line-height:1.8}
 #pause{position:absolute;top:94px;left:14px;pointer-events:auto;width:42px;height:42px;border-radius:12px;border:1px solid #7ddfff66;background:#0b1b2ddd;color:white;font-size:17px}
 @media(min-width:800px){#controls{padding:0 6vw 25px}.ctrl{width:78px;height:78px}}
+
+#introScreen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#143d60 0%,#071321 44%,#02050b 100%);transition:opacity .9s,transform .9s}
+#introScreen.hide{opacity:0;transform:scale(1.12);pointer-events:none}
+.introGrid{position:absolute;inset:-40%;background:linear-gradient(#35dfff18 1px,transparent 1px),linear-gradient(90deg,#35dfff18 1px,transparent 1px);background-size:55px 55px;transform:perspective(350px) rotateX(63deg) translateY(28%);animation:gridMove 1.8s linear infinite}
+.introBeam{position:absolute;width:150vw;height:2px;background:#a5f5ff;box-shadow:0 0 25px 8px #00cfff;transform:rotate(-25deg);animation:beamIn 1.1s ease-out both}
+.introLogo{position:relative;text-align:center;animation:logoIn 1.2s cubic-bezier(.15,.8,.2,1) both}
+.introMark{margin:auto auto 15px;width:78px;height:78px;border:2px solid #8ceeff;display:grid;place-items:center;font-size:52px;font-weight:1000;color:#e5fbff;transform:skew(-12deg);box-shadow:0 0 45px #00cfff66,inset 0 0 25px #00cfff33}
+.introName{font-size:clamp(34px,9vw,66px);font-weight:1000;letter-spacing:clamp(3px,1vw,10px);color:#eafaff;text-shadow:0 0 35px #00cfff99}
+.introSub{font-size:11px;letter-spacing:7px;color:#75dfff;margin-top:8px}
+.introBottom{position:absolute;bottom:10%;width:min(70vw,340px);text-align:center}
+.loadTrack{height:3px;background:#24445c;overflow:hidden;margin-bottom:12px}
+.loadTrack i{display:block;width:0;height:100%;background:#78efff;box-shadow:0 0 15px #00dfff;transition:width .2s}
+#loadLabel{font-size:10px;letter-spacing:2px;color:#91c8dc}
+#garageScreen{position:fixed;inset:0;z-index:10;display:none;overflow:hidden;background:linear-gradient(110deg,#050b13eF 0%,#07152399 45%,#050b13eF 100%);pointer-events:none}
+#garageScreen.show{display:block;animation:garageFade .9s both}
+.garageGlow{position:absolute;inset:0;background:radial-gradient(ellipse at 51% 58%,#00a8d52c 0%,transparent 42%),linear-gradient(0deg,#02060dcc,transparent 45%)}
+.garageTop{position:absolute;top:0;left:0;right:0;height:68px;padding:20px 28px;display:flex;justify-content:space-between;border-bottom:1px solid #7ddfff30;background:#06101a77}
+.garageBrand{font-weight:1000;letter-spacing:3px;color:#9befff}.garageBrand span{color:white}
+.garageProfile{font-size:10px;letter-spacing:2px;color:#9ab0c2}.garageProfile b{color:#61edb5;margin-left:12px}
+.garageLeft{position:absolute;left:5%;top:19%;width:min(29%,310px);pointer-events:auto}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#68dfff}
+.garageTitle{font-size:clamp(36px,6vw,65px);font-weight:1000;line-height:1.08;margin:13px 0 25px;text-shadow:0 4px 24px #000}
+.garageTitle em{font-style:normal;color:#66e8ff}
+.carName{font-size:19px;font-weight:900;letter-spacing:2px}
+.carClass{font-size:9px;letter-spacing:3px;color:#77d9ee;margin:7px 0 24px}
+.statLine{display:flex;justify-content:space-between;border-bottom:1px solid #a4dfff26;padding:9px 0;font-size:11px;color:#a6bac9}
+.statLine b{color:#fff;letter-spacing:1px}
+.raceButton{margin-top:24px;width:100%;padding:16px 18px;border:0;background:linear-gradient(100deg,#67eaff,#c5f8ff);color:#06111b;font-size:15px;font-weight:1000;text-align:right;box-shadow:0 8px 35px #00cfff33;cursor:pointer}
+.raceButton span{float:left;font-size:20px}
+.garageHint{font-size:10px;color:#8da7ba;margin-top:12px}
+.garageRight{position:absolute;right:4%;top:23%;width:min(23%,260px);display:grid;gap:10px;pointer-events:auto}
+.menuTile{padding:13px 16px;border:1px solid #a0cfe52b;background:#081725c9;backdrop-filter:blur(8px);display:grid;gap:5px;opacity:.8}
+.menuTile.selected{border-color:#6ceaff;box-shadow:inset -3px 0 #6ceaff,0 0 25px #00bde522;opacity:1}
+.menuTile small{font-size:9px;letter-spacing:2px;color:#5eddf8}.menuTile b{font-size:15px}.menuTile span{font-size:8px;letter-spacing:2px;color:#809bad}
+.garageFooter{position:absolute;bottom:0;left:0;right:0;padding:16px 28px;display:flex;justify-content:space-between;border-top:1px solid #7ddfff2b;font-size:9px;letter-spacing:2px;color:#7191a8}
+body.inGarage #hud{display:none}
+body.inRace #garageScreen{display:none}
+body.inRace #hud{display:block}
+@keyframes gridMove{to{background-position:0 55px,55px 0}}
+@keyframes beamIn{0%{opacity:0;transform:translateX(-80%) rotate(-25deg)}45%{opacity:1}100%{opacity:0;transform:translateX(80%) rotate(-25deg)}}
+@keyframes logoIn{0%{opacity:0;transform:translateY(35px) scale(.8);filter:blur(12px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes garageFade{from{opacity:0}to{opacity:1}}
+@media(max-width:650px){.garageTop{height:55px;padding:17px 15px}.garageProfile{font-size:8px}.garageLeft{left:5%;top:17%;width:43%}.garageTitle{font-size:38px;margin-bottom:15px}.carName{font-size:15px}.carClass{font-size:8px;margin-bottom:14px}.statLine{font-size:9px;padding:7px 0}.raceButton{padding:13px 12px;font-size:13px}.garageRight{right:4%;top:26%;width:38%;gap:7px}.menuTile{padding:10px 9px}.menuTile b{font-size:12px}.menuTile span{font-size:7px}.garageFooter{padding:12px 10px;font-size:7px;letter-spacing:1px}.garageHint{font-size:8px}}
+
 </style>
 </head>
 <body>
-<div id="startScreen">
- <div class="startCard">
-  <div class="logo">TORQVANTA</div>
-  <div style="font-size:18px;font-weight:800;letter-spacing:5px;color:#fff;margin-top:4px">RACING</div>
-  <div class="tag">مسابقهٔ سه‌بعدی آرکید<br>رقابت با راننده‌های هوش مصنوعی • دریفت • نیترو</div>
-  <button id="startBtn">شروع مسابقه</button>
-  <div class="note">کنترل: کلیدهای جهت‌دار یا دکمه‌های لمسی<br>برای نیترو، دکمهٔ بنفش را نگه دار</div>
- </div>
+<div id="introScreen">
+ <div class="introGrid"></div><div class="introBeam"></div>
+ <div class="introLogo"><div class="introMark">T</div><div class="introName">TORQVANTA</div><div class="introSub">RACING DIVISION</div></div>
+ <div class="introBottom"><div class="loadTrack"><i id="loadFill"></i></div><div id="loadLabel">INITIALIZING ENGINE · 0%</div></div>
 </div>
-<div id="hud">
+<div id="garageScreen">
+ <div class="garageGlow"></div><div class="garageTop"><div class="garageBrand">TORQVANTA <span>RACING</span></div><div class="garageProfile">DRIVER 01 <b>● ONLINE</b></div></div>
+ <div class="garageLeft">
+  <div class="eyebrow">YOUR GARAGE / 01</div><div class="garageTitle">آمادهٔ<br><em>رقابت</em></div>
+  <div class="carName">VORTEX GT-R</div><div class="carClass">HYPER SPORT · CLASS S</div>
+  <div class="statLine"><span>حداکثر سرعت</span><b>342 KM/H</b></div><div class="statLine"><span>شتاب</span><b>9.2</b></div><div class="statLine"><span>هندلینگ</span><b>8.7</b></div>
+  <button id="garageRace" class="raceButton">شروع مسابقه <span>←</span></button>
+  <div class="garageHint">یک مسیر انتخاب کن و وارد رقابت شو</div>
+ </div>
+ <div class="garageRight">
+  <div class="menuTile selected"><small>01 / RACE</small><b>مسابقه سریع</b><span>QUICK RACE</span></div>
+  <div class="menuTile"><small>02 / CARS</small><b>خودروها</b><span>CAR COLLECTION</span></div>
+  <div class="menuTile"><small>03 / GARAGE</small><b>گاراژ</b><span>UPGRADE & CUSTOMIZE</span></div>
+  <div class="menuTile"><small>04 / SETTINGS</small><b>تنظیمات</b><span>GAME OPTIONS</span></div>
+ </div>
+ <div class="garageFooter"><span>SEASON 01</span><span>OFFLINE MODE</span><span>TORQVANTA MOTORSPORT</span></div>
+</div><div id="hud">
  <div class="top">
   <div class="panel"><div class="brand">TORQVANTA / RACE 01</div><div class="stat">جایگاه <b id="rank">۱ / ۵</b> · دور <b id="lap">۱ / ۳</b></div></div>
   <div class="panel" style="text-align:center;min-width:100px"><div class="big"><span id="speed">0</span><small style="font-size:12px"> km/h</small></div><div class="stat">سرعت</div></div>
@@ -71,8 +127,8 @@ canvas{display:block;width:100%;height:100%}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ac9df);
-scene.fog = new THREE.Fog(0x9ac9df, 125, 330);
+scene.background = new THREE.Color(0x182b43);
+scene.fog = new THREE.Fog(0x182b43, 125, 330);
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, .1, 650 );
 camera.position.set(0,8,18);
 const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -88,7 +144,7 @@ scene.add(new THREE.HemisphereLight(0xdff4ff,0x40533d,2.1));
 const sun=new THREE.DirectionalLight(0xfff1d8,3.2);sun.position.set(-45,85,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
 
 const mat=(color,rough=.65,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const grass=mat(0x477b52),road=mat(0x252c37,.92),edge=mat(0xe9edf2),line=mat(0xf7df79),dark=mat(0x111722,.4,.25);
+const grass=mat(0x263e48),road=mat(0x252c37,.92),edge=mat(0xe9edf2),line=mat(0xf7df79),dark=mat(0x111722,.4,.25);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 const trackPoints=[];
 const A=76,B=48,ROAD=13;
@@ -106,6 +162,14 @@ for(let i=0;i<20;i++){const x=(Math.random()-.5)*260,z=(Math.random()-.5)*190;if
 // Procedural sports car
 function makeCar(color){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.62,4.35),mat(color,.28,.55));body.position.y=.85;body.castShadow=true;group.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.22,1.2),mat(color,.25,.5));hood.position.set(0,1.16,-1.35);group.add(hood);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,.8,1.9),mat(0x142a3b,.18,.4));cabin.position.set(0,1.52,.25);cabin.castShadow=true;group.add(cabin);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,1.55),mat(color,.25,.5));roof.position.set(0,1.96,.28);group.add(roof);const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.18,.24,.25),dark);bumper.position.set(0,.58,-2.12);group.add(bumper);for(const x of [-.78,.78]){const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshBasicMaterial({color:0xb9f4ff}));head.position.set(x,1.02,-2.19);group.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshBasicMaterial({color:0xff334f}));tail.position.set(x,.95,2.19);group.add(tail);}const wheels=[];for(const x of [-1.12,1.12])for(const z of [-1.38,1.38]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),mat(0x101318,.8));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);w.castShadow=true;group.add(w);wheels.push(w);}const glow=new THREE.PointLight(0x00bfff,0,8);glow.position.set(0,.7,-2.7);group.add(glow);group.userData={wheels,glow};return group;}
 const player=makeCar(0x08bde5);scene.add(player);
+player.position.set(0,0,B-9);
+poseCar(player,0,0);
+let menuMode=true;
+document.body.classList.add('inGarage');
+const intro=document.getElementById('introScreen'),garage=document.getElementById('garageScreen'),loadFill=document.getElementById('loadFill'),loadLabel=document.getElementById('loadLabel');
+let loadPct=0;
+const loader=setInterval(()=>{loadPct=Math.min(100,loadPct+Math.floor(Math.random()*9)+4);loadFill.style.width=loadPct+'%';loadLabel.textContent='INITIALIZING ENGINE · '+loadPct+'%';if(loadPct>=100){clearInterval(loader);setTimeout(()=>{intro.classList.add('hide');setTimeout(()=>{intro.style.display='none';garage.classList.add('show');},850);},350);}},170);
+document.getElementById('garageRace').addEventListener('click',()=>{menuMode=false;player.position.set(0,0,B-9);angle=0;velocity=0;document.body.classList.remove('inGarage');document.body.classList.add('inRace');raceStarted=true;elapsed=0;setMessage('۳','آماده شو');let n=3;const timer=setInterval(()=>{n--;if(n>0)setMessage(String(n),'');else{clearInterval(timer);setMessage('حرکت!','');setTimeout(()=>setMessage('',''),900);}},800);});
 const bots=[];const botColors=[0xf04455,0xf6a623,0x8c65f5,0xe9edf2];
 for(let i=0;i<4;i++){const car=makeCar(botColors[i]);scene.add(car);bots.push({car,t:i*.17+.05,speed: .48+Math.random()*.08,offset:(i%2?1:-1)*2.5});}
 let angle=0,velocity=0,nitro=100,elapsed=0,paused=false,raceStarted=false,finished=false,lap=1;
@@ -116,7 +180,7 @@ function poseCar(car,t,offset=0){const p=pointAt(t,offset);car.position.set(p.x,
 function playerPose(){const p=pointAt(angle);player.position.set(p.x,0,p.z);const tangent=new THREE.Vector3(Math.cos(angle)*A,0,-Math.sin(angle)*B).normalize();const steer=(keys.left?-1:0)+(keys.right?1:0);player.rotation.y=Math.atan2(-tangent.x,-tangent.z)+steer*.12;}
 function setMessage(main,sub=''){document.getElementById('centerMsg').textContent=main;document.getElementById('subMsg').textContent=sub;}
 function startRace(){document.getElementById('startScreen').style.display='none';raceStarted=true;elapsed=0;setMessage('۳','آماده شو');let n=3;const timer=setInterval(()=>{n--;if(n>0)setMessage(String(n),'');else{clearInterval(timer);setMessage('حرکت!','');setTimeout(()=>setMessage('',''),900);}},800);}
-document.getElementById('startBtn').addEventListener('click',startRace);
+// Race launch is controlled by the garage menu.
 document.getElementById('pause').addEventListener('click',()=>{if(!raceStarted)return;paused=!paused;setMessage(paused?'مکث':'','');});
 document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active');};const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active');};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true;if(e.code==='Space')keys.nitro=true;});
@@ -128,7 +192,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const playerProg=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);let ahead=0;for(const b of bots){let d=((b.t-playerProg)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(d<Math.PI)ahead++;}document.getElementById('rank').textContent=(ahead+1)+' / ۵';
  if(angle>=Math.PI*6){finished=true;velocity=0;setMessage('پایان مسابقه','برای شروع دوباره صفحه را تازه‌سازی کن');}
 }
-const target=player.position.clone().add(new THREE.Vector3(0,0,0));const back=new THREE.Vector3(0,7.5,15);back.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const camPos=player.position.clone().add(back);camera.position.lerp(camPos,.09);const look=player.position.clone();look.y+=1.2;camera.lookAt(look);renderer.render(scene,camera);}
+if(menuMode){const t=clock.elapsedTime;const focus=new THREE.Vector3(0,1.1,B-9);const camPos=new THREE.Vector3(Math.sin(t*.12)*19,7.1,B+10+Math.cos(t*.12)*2);camera.position.lerp(camPos,.025);camera.lookAt(focus);player.rotation.y=Math.sin(t*.12)*.035;}else{const back=new THREE.Vector3(0,7.5,15);back.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const camPos=player.position.clone().add(back);camera.position.lerp(camPos,.09);const look=player.position.clone();look.y+=1.2;camera.lookAt(look);}renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));});
 </script>
