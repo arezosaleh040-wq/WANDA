@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:100%}
 body.inGarage #hud{display:none}
 body.inRace #garageScreen{display:none}
 body.inRace #hud{display:block}
-@keyframes gridMove{to{background-position:0 55px,55px 0}}
+\n#introScreen{background:#02060c}\n.introArtwork{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:artworkIn 1.1s ease-out both}\n.introShade{position:absolute;inset:0;background:linear-gradient(180deg,#02050a22 35%,#02050a66 100%)}\n#introScreen .introBottom{z-index:2;bottom:max(5%,env(safe-area-inset-bottom));width:min(78vw,420px)}\n#introScreen .loadTrack{height:5px;border-radius:20px;background:#ffffff55;box-shadow:0 2px 14px #0008}\n#introScreen .loadTrack i{background:linear-gradient(90deg,#61e8ff,#ffffff);border-radius:20px}\n#introScreen #loadLabel{color:#fff;text-shadow:0 2px 8px #000;letter-spacing:2px}\n@keyframes artworkIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}\n@keyframes gridMove{to{background-position:0 55px,55px 0}}
 @keyframes beamIn{0%{opacity:0;transform:translateX(-80%) rotate(-25deg)}45%{opacity:1}100%{opacity:0;transform:translateX(80%) rotate(-25deg)}}
 @keyframes logoIn{0%{opacity:0;transform:translateY(35px) scale(.8);filter:blur(12px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes garageFade{from{opacity:0}to{opacity:1}}
@@ -83,8 +83,8 @@ body.inRace #hud{display:block}
 </head>
 <body>
 <div id="introScreen">
- <div class="introGrid"></div><div class="introBeam"></div>
- <div class="introLogo"><div class="introMark">T</div><div class="introName">TORQVANTA</div><div class="introSub">RACING DIVISION</div></div>
+ <img class="introArtwork" src="loading.png" alt="TORQVANTA RACING loading screen">
+ <div class="introShade"></div>
  <div class="introBottom"><div class="loadTrack"><i id="loadFill"></i></div><div id="loadLabel">INITIALIZING ENGINE · 0%</div></div>
 </div>
 <div id="garageScreen">
