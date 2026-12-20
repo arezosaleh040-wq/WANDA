@@ -16,6 +16,7 @@ var player_speed := PLAYER_SPEED
 var elapsed := 0.0
 
 func _ready() -> void:
+    await _show_loading_screen()
     _build_environment()
     _build_track()
     _build_scenery()
@@ -279,3 +280,82 @@ func _press_right() -> void:
 func _release_right() -> void:
     if steer > 0.0:
         steer = 0.0
+
+
+func _show_loading_screen() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer = 20
+    add_child(layer)
+    var background := ColorRect.new()
+    background.color = Color(0.015, 0.025, 0.055, 1.0)
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(background)
+
+    var image_rect := TextureRect.new()
+    image_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    image_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    image_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    image_rect.modulate.a = 0.0
+    layer.add_child(image_rect)
+
+    var title := Label.new()
+    title.text = "TORQVANTA RACING"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.anchor_left = 0.1
+    title.anchor_right = 0.9
+    title.anchor_top = 0.76
+    title.anchor_bottom = 0.84
+    title.add_theme_font_size_override("font_size", 34)
+    title.add_theme_color_override("font_color", Color.WHITE)
+    layer.add_child(title)
+
+    var bar := ProgressBar.new()
+    bar.anchor_left = 0.16
+    bar.anchor_right = 0.84
+    bar.anchor_top = 0.87
+    bar.anchor_bottom = 0.91
+    bar.min_value = 0
+    bar.max_value = 100
+    bar.value = 8
+    bar.show_percentage = true
+    layer.add_child(bar)
+
+    var hint := Label.new()
+    hint.text = "LOADING RACE WORLD..."
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.anchor_left = 0.1
+    hint.anchor_right = 0.9
+    hint.anchor_top = 0.92
+    hint.anchor_bottom = 0.98
+    hint.add_theme_font_size_override("font_size", 16)
+    hint.add_theme_color_override("font_color", Color(0.72,0.82,0.95))
+    layer.add_child(hint)
+
+    var http := HTTPRequest.new()
+    http.timeout = 25.0
+    add_child(http)
+    var image_url := "https://raw.githubusercontent.com/arezosaleh040-wq/WANDA/main/loading.png"
+    var request_error := http.request(image_url)
+    var response: Array = []
+    if request_error == OK:
+        var tween := create_tween()
+        tween.tween_property(bar, "value", 82.0, 5.0)
+        response = await http.request_completed
+    if response.size() >= 4 and int(response[1]) == 200:
+        var img := Image.new()
+        if img.load_png_from_buffer(response[3]) == OK:
+            image_rect.texture = ImageTexture.create_from_image(img)
+            image_rect.modulate.a = 1.0
+    bar.value = 100
+    hint.text = "READY"
+    await get_tree().create_timer(0.7).timeout
+    var fade := create_tween()
+    fade.set_parallel(true)
+    fade.tween_property(background, "modulate:a", 0.0, 0.55)
+    fade.tween_property(image_rect, "modulate:a", 0.0, 0.55)
+    fade.tween_property(title, "modulate:a", 0.0, 0.55)
+    fade.tween_property(bar, "modulate:a", 0.0, 0.55)
+    fade.tween_property(hint, "modulate:a", 0.0, 0.55)
+    await fade.finished
+    http.queue_free()
+    layer.queue_free()
