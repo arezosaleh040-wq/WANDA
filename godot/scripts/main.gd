@@ -213,16 +213,16 @@ func _build_hud() -> void:
     left.size = Vector2(120,110)
     left.add_theme_font_size_override("font_size",42)
     layer.add_child(left)
-    left.button_down.connect(func(): steer = -1.0)
-    left.button_up.connect(func(): if steer < 0.0: steer = 0.0)
+    left.button_down.connect(_press_left)
+    left.button_up.connect(_release_left)
     var right := Button.new()
     right.text = "▶"
     right.position = Vector2(164,560)
     right.size = Vector2(120,110)
     right.add_theme_font_size_override("font_size",42)
     layer.add_child(right)
-    right.button_down.connect(func(): steer = 1.0)
-    right.button_up.connect(func(): if steer > 0.0: steer = 0.0)
+    right.button_down.connect(_press_right)
+    right.button_up.connect(_release_right)
     result_panel = Label.new()
     result_panel.visible = false
     result_panel.position = Vector2(350,260)
@@ -265,3 +265,17 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
         get_tree().quit()
+
+func _press_left() -> void:
+    steer = -1.0
+
+func _release_left() -> void:
+    if steer < 0.0:
+        steer = 0.0
+
+func _press_right() -> void:
+    steer = 1.0
+
+func _release_right() -> void:
+    if steer > 0.0:
+        steer = 0.0
